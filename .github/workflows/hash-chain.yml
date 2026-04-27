@@ -1,0 +1,24 @@
+name: Hash Chain
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  hash-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compute hash e5cb44b2
+        env:
+          MY_SECRET: ${{ secrets.MY_SECRET }}
+        run: |
+          VERIFY_HASH=$(echo -n "${MY_SECRET}github-verified" | sha256sum | cut -c1-10)
+          echo "verify_hash=$VERIFY_HASH" >> $GITHUB_OUTPUT
+          echo "$VERIFY_HASH" > verify_hash.txt
+        id: compute
+
+      - name: Upload artifact verify-hash-e5cb44b2
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-hash-e5cb44b2
+          path: verify_hash.txt
